@@ -28,10 +28,17 @@ Em **Ajustes** dá para copiar a sensibilidade de Valorant, CS2, Hunt: Showdown,
 
 Na entrada dá para **jogar como convidado** (recordes só no navegador) ou **entrar com Google**. Com login, toda rodada conta: a melhor marca de cada modo vai sozinha para o ranking. Cada acerto vale conforme a dificuldade da configuração, então todos disputam a mesma lista.
 
-No ranking aparece apenas o apelido escolhido; o banco guarda o apelido, a melhor marca de cada modo e a data. Dá para apagar tudo em **Ranking > Apagar meus dados**.
+### Privacidade e segurança
 
-A pontuação é calculada no navegador, então o ranking não é à prova de trapaça. As regras do banco (Cloud Firestore) estão em `firestore.rules`.
+- O login acontece na janela do próprio Google: o site nunca vê a senha e não pede acesso a Gmail, Drive ou contatos.
+- O Google informa nome e e-mail ao sistema de login (Firebase Authentication). Eles não vão para o ranking nem para o banco, e outros jogadores não conseguem vê-los. O dono do projeto no Firebase consegue ver os e-mails das contas.
+- O banco guarda só o apelido, a melhor marca de cada modo e a data. Cada pessoa só altera os próprios dados (`firestore.rules`).
+- **Ranking > Apagar minha conta** exclui o e-mail do login, o apelido e as marcas.
+- A página usa uma política de segurança (CSP) que bloqueia código de outros sites, e o login não abre dentro de páginas de terceiros.
+- A `apiKey` do Firebase em `app.js` é um identificador público, não uma senha.
+
+A pontuação é calculada no navegador, então o ranking não é à prova de trapaça.
 
 ## Código
 
-Um único arquivo HTML com WebGL 2, sem etapa de build. O login e o ranking usam o SDK do Firebase.
+`index.html` (página) e `app.js` (jogo), com WebGL 2 e sem etapa de build. O login e o ranking usam o SDK do Firebase.
