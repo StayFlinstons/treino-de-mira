@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Treino de mira FPS</title>
-<meta name="claude:search" content="Treinador de mira 3D em primeira pessoa para jogos de FPS, em português. Tem dois modos: alvos aleatórios que aparecem num painel, no estilo Aim Lab ou Kovaak's, e um vão entre duas paredes onde um boneco passa correndo em velocidades diferentes para treinar headshot com a mira parada. Tem rifle Mosin, revólver Uppercut e pistola animados, sensibilidade convertida de Valorant e CS2, mira personalizável e resultados com desvio em milissegundos. Visual de pátio ensolarado de arenito.">
+<meta name="claude:search" content="Treinador de mira 3D em primeira pessoa para jogos de FPS, em português. Tem dois modos: alvos aleatórios que aparecem num painel, no estilo Aim Lab ou Kovaak's, e um vão entre duas paredes onde um boneco passa correndo em velocidades diferentes para treinar headshot com a mira parada. Tem rifle Mosin, revólver Uppercut e pistola animados, sensibilidade convertida de Valorant, CS2 e Hunt: Showdown, mira personalizável e resultados com desvio em milissegundos. Visual de pátio ensolarado de arenito.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;500;600;700&display=swap">
@@ -175,7 +175,7 @@ const nf=(v,d=0)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFract
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- configuração salva ---------- */
-const GAMES={valorant:['Valorant',.07],cs2:['CS2 / CS:GO',.022],apex:['Apex Legends',.022],ow2:['Overwatch 2',.0066],cod:['Call of Duty',.0066],fortnite:['Fortnite',.005555]};
+const GAMES={valorant:['Valorant',.07],cs2:['CS2 / CS:GO',.022],hunt:['Hunt: Showdown',.0429718],apex:['Apex Legends',.022],ow2:['Overwatch 2',.0066],cod:['Call of Duty',.0066],fortnite:['Fortnite',.005555]};
 const COLORS=['#d81e5b','#7b2ff2','#0b7fd6','#f0b400','#12a150'], XCOL=['#00e5a8','#ffffff','#ff2d55','#ffe600','#00c8ff','#111111'];
 const cfg={mode:'gap',gapW:3.5,dist:9,spd:'mista',side:'ambos',n:30,aim:'fixa',style:'tres',size:.28,area:3.6,dur:60,
   game:'valorant',sens:.4,dpi:800,fov:103,xc:'#00e5a8',len:7,gap:3,th:2,dot:false,out:true,tc:'#d81e5b',vol:60,arma:'mosin',fs:false};
