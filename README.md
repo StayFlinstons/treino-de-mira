@@ -17,6 +17,12 @@ Abra o `index.html` no Chrome ou no Edge, de preferência no computador e com mo
 
 Em **Ajustes** dá para copiar a sensibilidade de Valorant, CS2, Hunt: Showdown, Apex, Overwatch 2, Call of Duty ou Fortnite, além de mudar campo de visão, mira, cor do alvo e volume. O **Modo FPS** troca o cenário por um mapa limpo, de cores lisas, sem sombras nem texturas. Os recordes ficam salvos no próprio navegador.
 
+## Ranking online
+
+Opcional, com login do Google. Só contam rodadas com as regras fixas do botão **Jogar ranqueada**, sem pausar. No ranking aparece apenas o apelido escolhido; o banco guarda o apelido, a melhor marca de cada modo e a data. Dá para apagar tudo em **Ranking > Apagar meus dados**.
+
+A pontuação é calculada no navegador, então o ranking não é à prova de trapaça. As regras do banco (Cloud Firestore) estão em `firestore.rules`.
+
 ## Código
 
-Um único arquivo HTML com WebGL 2, sem bibliotecas nem etapa de build.
+Um único arquivo HTML com WebGL 2, sem etapa de build. O SDK do Firebase só é carregado ao abrir o ranking ou terminar uma rodada ranqueada.

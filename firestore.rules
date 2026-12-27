@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function dono(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function apelido(n) {
+      return n is string && n.size() >= 2 && n.size() <= 16 && n.trim() == n;
+    }
+    function nota(uid, maximo, passo) {
+      let d = request.resource.data;
+      return dono(uid)
+        && d.keys().hasOnly(['nick', 'pts', 'quando'])
+        && d.keys().hasAll(['nick', 'pts', 'quando'])
+        && apelido(d.nick)
+        && d.pts is int && d.pts > 0 && d.pts <= maximo && d.pts % passo == 0
+        && d.quando == request.time;
+    }
+
+    // apelido de cada conta: só a própria pessoa lê e muda
+    match /jogadores/{uid} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid)
+        && request.resource.data.keys().hasOnly(['nick'])
+        && apelido(request.resource.data.nick);
+    }
+    // vão: headshots x 1000 + (999 - desvio médio em ms)
+    match /ranking_vao/{uid} {
+      allow read: if true;
+      allow create: if nota(uid, 30999, 1);
+      allow update: if nota(uid, 30999, 1) && request.resource.data.pts >= resource.data.pts;
+      allow delete: if dono(uid);
+    }
+    // alvos: pontos da rodada de 60 s
+    match /ranking_alvos/{uid} {
+      allow read: if true;
+      allow create: if nota(uid, 30000, 50);
+      allow update: if nota(uid, 30000, 50) && request.resource.data.pts >= resource.data.pts;
+      allow delete: if dono(uid);
+    }
+  }
+}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Treino de mira FPS</title>
-<meta name="claude:search" content="Treinador de mira 3D em primeira pessoa para jogos de FPS, em português. Tem dois modos: alvos aleatórios que aparecem num painel, no estilo Aim Lab ou Kovaak's, e um vão entre duas paredes onde um boneco passa correndo em velocidades diferentes para treinar headshot com a mira parada. Tem rifle Mosin, revólver Uppercut e pistola animados, sensibilidade convertida de Valorant, CS2 e Hunt: Showdown, mira personalizável e resultados com desvio em milissegundos. Visual de pátio ensolarado de arenito, com um Modo FPS de cores lisas e leve.">
+<meta name="claude:search" content="Treinador de mira 3D em primeira pessoa para jogos de FPS, em português. Tem dois modos: alvos aleatórios que aparecem num painel, no estilo Aim Lab ou Kovaak's, e um vão entre duas paredes onde um boneco passa correndo em velocidades diferentes para treinar headshot com a mira parada. Tem rifle Mosin, revólver Uppercut e pistola animados, sensibilidade convertida de Valorant, CS2 e Hunt: Showdown, mira personalizável, resultados com desvio em milissegundos e ranking online opcional com login do Google. Visual de pátio ensolarado de arenito, com um Modo FPS de cores lisas e leve.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;500;600;700&display=swap">
@@ -42,7 +42,7 @@ button,select,input{font:inherit;color:inherit}
 .note{font-size:14px;color:var(--soft)}
 .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .fld{display:grid;gap:6px}
-.fld input[type=number],.fld select{width:100%;height:44px;border:0;border-radius:6px;background:var(--deep2);padding:0 12px}
+.fld input[type=number],.fld input[type=text],.fld select{width:100%;height:44px;border:0;border-radius:6px;background:var(--deep2);padding:0 12px}
 .fld option{background:var(--deep2)}
 input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--hot);cursor:pointer}
 .fld output{float:right;color:var(--ink)}
@@ -68,6 +68,11 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--hot);cursor
 .bars u{height:14px;background:var(--deep2);border-radius:3px;overflow:hidden;text-decoration:none}
 .bars u::before{content:"";display:block;height:100%;width:var(--w);background:var(--sand)}
 .bars em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+#acct>div,#acct>form{display:grid;gap:10px}#a-msg{margin-top:12px;font-weight:600;color:var(--sand)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.acts .btn{padding:8px 14px}.btn:disabled{opacity:.55;cursor:default}
+.gbtn{background:#fff;color:#1f1f1f;display:flex;align-items:center;justify-content:center;gap:12px}.gbtn:hover{background:#e8eef0}
+#rk-list{list-style:none;margin:0;padding:0}#rk-list li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:8px;padding:9px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+#rk-list span:nth-child(2){font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rk-list li:first-child{font-size:20px}#rk-list .me{background:var(--sand);color:#0c3940;border-radius:6px;border-color:transparent}#rk-pos:empty{display:none}
 #hud{position:fixed;inset:0;pointer-events:none;color:#fff}
 #top{position:absolute;top:0;left:50%;transform:translateX(-50%);display:flex;background:var(--deep);border-radius:0 0 10px 10px;padding:8px 10px 10px}
 #top div{padding:0 16px;text-align:center;min-width:88px}
@@ -117,6 +122,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--hot);cursor
       <button id="m-range"><svg viewBox="0 0 160 84" aria-hidden="true"><path fill="#1d6e79" d="M0 0h160v84H0z"/><path fill="#c79a68" d="M0 72h160v12H0z"/><g fill="#0f4a53"><circle cx="45" cy="36" r="13"/><circle cx="121" cy="29" r="13"/><circle cx="91" cy="57" r="10"/></g><g fill="#ff4d6a"><circle cx="41" cy="32" r="13"/><circle cx="117" cy="25" r="13"/><circle cx="88" cy="54" r="10"/></g><g fill="#ff98a9"><circle cx="37" cy="27" r="4"/><circle cx="113" cy="20" r="4"/><circle cx="85" cy="51" r="3"/></g><path d="M117 15v5M117 30v5M107 25h5M122 25h5" stroke="#fff" stroke-width="2"/></svg><span>Alvos aleatórios</span></button>
     </div>
     <p class="lead" id="desc"></p>
+    <button class="btn" id="rank">Ranking online</button>
     <div class="opt"><b>Arma</b><div class="seg" id="o_arma" role="group" aria-label="Arma"><button data-v="mosin">Mosin</button><button data-v="uppercut">Uppercut</button><button data-v="pistola">Pistola</button><button data-v="nenhuma">Sem arma</button></div></div>
     <div id="opts" style="display:grid;gap:14px"></div>
     <p class="note" id="best"></p>
@@ -165,8 +171,28 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--hot);cursor
     <div><h2 id="rt"></h2></div>
     <div><div class="big" id="rb"></div><p class="lead" id="rs"></p></div>
     <dl class="stats" id="rl"></dl>
+    <div id="r-rk" class="grp" hidden><strong id="r-why"></strong><div id="r-slot"></div></div>
     <div id="rx" style="display:grid;gap:14px"></div>
     <div class="foot"><button class="btn go" id="again2">Jogar de novo</button><button class="btn" id="quit2">Menu</button></div>
+  </section>
+
+  <section class="view" id="v-rank" hidden>
+    <h2>Ranking</h2>
+    <div class="seg" id="rk-tab" role="group" aria-label="Modo do ranking"><button data-v="gap">Vão entre paredes</button><button data-v="range">Alvos aleatórios</button></div>
+    <p class="note" id="rk-rule"></p>
+    <p id="rk-info" role="status"></p>
+    <ol id="rk-list"></ol>
+    <p id="rk-pos"></p>
+    <div id="rk-slot" class="grp">
+      <div id="acct">
+        <p id="a-load" class="note">Verificando sua conta…</p>
+        <div id="a-out" hidden><button class="btn gbtn" id="a-login"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Entrar com Google</button><p class="note">No ranking aparece só o apelido que você escolher.</p></div>
+        <form id="a-nick" hidden><label class="fld"><b>Seu apelido no ranking</b><input id="nick" type="text" maxlength="16" autocomplete="off" spellcheck="false"></label><div class="acts"><button class="btn">Salvar apelido</button><button class="btn" type="button" id="a-cancel">Cancelar</button></div></form>
+        <div id="a-in" hidden><p>Jogando como <b id="a-name"></b></p><div class="acts"><button class="btn" id="a-edit">Trocar apelido</button><button class="btn" id="a-exit">Sair</button><button class="btn" id="a-del">Apagar meus dados</button></div></div>
+        <p id="a-msg" role="status" hidden></p>
+      </div>
+    </div>
+    <div class="foot"><button class="btn go" id="rk-play">Jogar ranqueada</button><button class="btn" id="rk-back">Menu</button></div>
   </section>
 
   <section class="view" id="v-err" hidden><h2>Não deu para abrir a cena 3D</h2><p class="lead">Este treino precisa de WebGL 2. Ative a aceleração de hardware nas configurações do navegador e recarregue a página.</p></section>
@@ -567,19 +593,19 @@ async function lock(){
  try{let p=el.requestPointerLock({unadjustedMovement:true});if(p)await p;return true}
  catch(e){if(e.name=='NotSupportedError')try{const p=el.requestPointerLock();if(p)await p;return true}catch{}return false}
 }
-const show=v=>{for(const k of['menu','set','pause','res','err'])$('v-'+k).hidden=k!=v;$('panel').hidden=!v;$('hud').hidden=!!v;$('panel').scrollTop=0;document.body.style.cursor=v?'':'none'};
+const show=v=>{for(const k of['menu','set','pause','res','rank','err'])$('v-'+k).hidden=k!=v;$('panel').hidden=!v;$('hud').hidden=!!v;$('panel').scrollTop=0;document.body.style.cursor=v?'':'none'};
 async function enter(fresh){
  audio();const l=lock();if(cfg.fs&&!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});
  const ok=await l;
  if(ok){everLocked=true;free=false}
  else if(everLocked){if(st=='pause')$('ptext').textContent='O navegador pede um instante antes de prender o mouse de novo. Clique outra vez.';return}
  else free=true;
- if(fresh)reset();else count=Math.max(count,1.5);
+ if(fresh){reset();s.free=free}else count=Math.max(count,1.5);
  const gap=cfg.mode=='gap';txt('l1',gap?'Bonecos':'Segundos');txt('l2',gap?'Headshots':'Pontos');txt('l3',gap?'Taxa de HS':'Precisão');
  $('tiptx').textContent=(gap?cfg.aim=='fixa'?'Não mova o mouse, só clique quando a cabeça cruzar a mira. Um tiro por boneco.':'Segure a mira na altura da cabeça. Um tiro por boneco.':'Clique para atirar.')+' Esc pausa.'+(free&&!(gap&&cfg.aim=='fixa')?' O mouse não foi preso; a mira segue o cursor.':'');
  msgT=mkT=0;last=performance.now();st='play';show('');
 }
-function pause(){if(st!='play')return;st='pause';unlock();$('ptext').textContent=cfg.mode=='gap'?`${s.done} de ${cfg.n} bonecos, ${s.hs} headshots.`:`${nf(Math.ceil(s.left))} segundos restantes, ${nf(points())} pontos.`;show('pause')}
+function pause(){if(st!='play')return;st='pause';s.paused=true;unlock();$('ptext').textContent=cfg.mode=='gap'?`${s.done} de ${cfg.n} bonecos, ${s.hs} headshots.`:`${nf(Math.ceil(s.left))} segundos restantes, ${nf(points())} pontos.`;show('pause')}
 const unlock=()=>{if(document.pointerLockElement)document.exitPointerLock()};
 function toMenu(){st='menu';targets=[];bits=[];marks=[];R=null;tNext=0;yaw=0;pitch=0;unlock();build();menu();show('menu')}
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&!free)pause()});
@@ -645,11 +671,81 @@ function finish(){
   x=`<p><b>${am<8?'Seu tempo está centrado.':`Em média você atira ${nf(am)} ms ${m>0?'cedo':'tarde'}.`}</b></p><div><div class="strip"><i></i>${s.tim.map(([t,ok],i)=>`<s class="${ok?'h':''}" style="left:${50-clamp(t,-200,200)/200*47}%;top:${18+(i*37%62)}%"></s>`).join('')}</div><div class="ends"><span>200 ms cedo</span><span>cabeça na mira</span><span>200 ms tarde</span></div></div><p class="note">Pontos cheios são headshots. ${s.waste?`Disparos sem alvo à vista: ${s.waste}.`:''}</p>
   ${bars(['Lentos','Médios','Rápidos'],s.band)}${vary()?bars(['Perto','Média','Longe'],s.dband):''}`}
  if(!gap&&s.off.length)x=`<p><b>Onde seus tiros caíram em relação ao alvo</b></p><svg viewBox="-150 -80 300 160" style="width:100%;background:var(--deep2);border-radius:8px" role="img" aria-label="Dispersão dos tiros em volta do alvo"><circle r="26" fill="${cfg.tc}"/>${s.off.map(([a,b,ok])=>`<circle cx="${clamp(a*26,-145,145)}" cy="${clamp(-b*26,-75,75)}" r="3" fill="${ok?'#fff':'none'}" stroke="${ok?'#0c3940':'#ff98a9'}" stroke-width="${ok?.8:1.6}"/>`).join('')}</svg><p class="note">Círculos vazios são erros, medidos até o alvo mais próximo.</p>`;
- $('rx').innerHTML=x;targets=[];bits=[];R=null;tNext=.5;yaw=pitch=0;show('res');
+ $('rx').innerHTML=x;targets=[];bits=[];R=null;tNext=.5;yaw=pitch=0;settle();show('res');
 }
 
+/* ---------- ranking online (Firebase) ---------- */
+// esta configuração é pública por natureza; quem protege os dados é o firestore.rules
+const FIRE={apiKey:'AIzaSyDfs-C2ufvocq4PFlBYVgZlKQvHsTFRFvA',authDomain:'myapplication-f5ac310e.firebaseapp.com',projectId:'myapplication-f5ac310e',storageBucket:'myapplication-f5ac310e.firebasestorage.app',messagingSenderId:'797556796932',appId:'1:797556796932:web:512e01ebb7cef985c30f51'};
+const ONLINE=['stayflinstons.github.io','localhost'].includes(location.hostname);
+const RULES={gap:{aim:'fixa',spd:'mista',gapW:3.5,dist:'varia',side:'ambos',n:30},range:{style:'tres',size:.28,area:3.6,dur:60}};
+const COL={gap:'ranking_vao',range:'ranking_alvos'};
+const ranked=()=>KEYS[cfg.mode].every(k=>cfg[k]===RULES[cfg.mode][k]);
+let cl=null, me=null, pend=null, rkMode='gap', rkTok=0, editing=false;
+const cloud=()=>cl||(cl=(async()=>{
+ const[A,U,D]=await Promise.all(['app','auth','firestore-lite'].map(x=>import(`https://www.gstatic.com/firebasejs/12.7.0/firebase-${x}.js`)));
+ const app=A.initializeApp(FIRE),auth=U.getAuth(app),db=D.getFirestore(app);auth.languageCode='pt-BR';await auth.authStateReady();
+ return{uid:()=>auth.currentUser?.uid,login:()=>U.signInWithPopup(auth,new U.GoogleAuthProvider()),logout:()=>U.signOut(auth),
+  get:async(c,id)=>{const d=await D.getDoc(D.doc(db,c,id));return d.exists()?d.data():null},
+  put:(c,id,v)=>D.setDoc(D.doc(db,c,id),c=='jogadores'?v:{...v,quando:D.serverTimestamp()}),
+  del:(c,id)=>D.deleteDoc(D.doc(db,c,id)),
+  top:async c=>(await D.getDocs(D.query(D.collection(db,c),D.orderBy('pts','desc'),D.limit(20)))).docs.map(d=>({id:d.id,...d.data()})),
+  above:async(c,p)=>(await D.getCount(D.query(D.collection(db,c),D.where('pts','>',p)))).data().count};
+})().catch(e=>{cl=null;throw e}));
+const oops=e=>{console.warn(e);const c=String(e?.code||'');return c.includes('popup-closed')||c.includes('cancelled-popup')?'Login cancelado.':c.includes('popup-blocked')?'O navegador bloqueou a janela de login. Libere pop-ups para este site e tente de novo.':c.includes('permission-denied')?'O banco recusou o pedido. As regras do ranking podem não estar publicadas ainda.':'Não consegui falar com o ranking. Confira a internet e tente de novo.'};
+const note=t=>{$('a-msg').textContent=t||'';$('a-msg').hidden=!t};
+const score=(m,p)=>m=='gap'?`${Math.floor(p/1000)} HS, ${999-p%1000} ms`:nf(p)+' pontos';
+function acct(state){
+ for(const k of['load','out','nick','in'])$('a-'+k).hidden=k!=state;
+ if(state=='in')$('a-name').textContent=me.nick;
+ if(state=='nick'){$('nick').value=me?.nick||'';$('a-cancel').hidden=!me?.nick}
+}
+async function whoami(){
+ const c=await cloud(),uid=c.uid();me=null;
+ if(uid)me={uid,nick:(await c.get('jogadores',uid))?.nick||''};
+ acct(!me?'out':me.nick?'in':'nick');
+}
+async function place(m,p){const c=await cloud();return await c.above(COL[m],p)+1}
+async function send(){ // envia a rodada pendente, se for melhor que a marca salva
+ if(!pend||!me?.nick)return;const p=pend,c=await cloud(),old=(await c.get(COL[p.m],me.uid))?.pts||0;
+ if(p.pts>old)await c.put(COL[p.m],me.uid,{nick:me.nick,pts:p.pts});
+ if(pend==p)pend=null;const n=await place(p.m,Math.max(p.pts,old));
+ note(p.pts>old?`Marca salva. Você está em ${n}º lugar.`:`Sua melhor marca continua sendo ${score(p.m,old)}. Você está em ${n}º lugar.`);
+}
+async function guard(f){for(const b of $('acct').querySelectorAll('button'))b.disabled=true;try{await f()}catch(e){note(oops(e))}for(const b of $('acct').querySelectorAll('button'))b.disabled=false}
+const refresh=()=>{if(!$('v-rank').hidden)board()};
+async function board(){
+ const tk=++rkTok,m=rkMode,L=$('rk-list');press($('rk-tab'),m);$('rk-pos').textContent='';$('rk-rule').textContent=m=='gap'?'30 bonecos, velocidade misturada, distância que varia, vão médio e mira travada. No empate, ganha quem tem o menor desvio.':'Três alvos médios por vez, área média, 60 segundos. Cada erro tira 50 pontos.';
+ L.replaceChildren();$('rk-info').hidden=false;$('rk-info').textContent='Carregando o ranking…';
+ try{
+  const c=await cloud(),r=await c.top(COL[m]);if(tk!=rkTok)return;
+  $('rk-info').hidden=!!r.length;$('rk-info').textContent='Ninguém pontuou ainda. O primeiro lugar está livre.';
+  r.forEach((x,i)=>{const li=document.createElement('li');if(x.id==me?.uid)li.className='me';for(const t of[`${i+1}º`,x.nick,score(m,x.pts)]){const e=document.createElement('span');e.textContent=t;li.append(e)}L.append(li)});
+  if(me&&!r.some(x=>x.id==me.uid)){const mine=await c.get(COL[m],me.uid);if(mine){const n=await place(m,mine.pts);if(tk==rkTok)$('rk-pos').textContent=`Você está em ${n}º lugar, com ${score(m,mine.pts)}.`}}
+ }catch(e){if(tk==rkTok)$('rk-info').textContent=oops(e)}
+}
+function openRank(){rkMode=cfg.mode;$('rk-slot').append($('acct'));note('');acct('load');show('rank');guard(whoami).then(refresh);board()}
+function settle(){ // fim da rodada
+ const a=$('acct');pend=null;note('');if(!ONLINE||!ranked()){a.hidden=true;$('r-rk').hidden=true;return}
+ const m=cfg.mode,why=s.paused?'Rodada pausada não entra no ranking.':s.free&&m=='range'?'Sem o mouse preso, a rodada não entra no ranking.':'';
+ const pts=m=='gap'?s.hs&&s.hs*1000+999-Math.min(999,Math.round(avg(s.tim.map(t=>Math.abs(t[0]))))):points();
+ $('r-rk').hidden=false;$('r-why').textContent=why||(pts?'Rodada ranqueada.':'Faça pelo menos um ponto para entrar no ranking.');a.hidden=!!why||!pts;$('r-slot').append(a);
+ if(a.hidden)return;pend={m,pts};acct('load');guard(async()=>{await whoami();await send()});
+}
+$('rank').hidden=!ONLINE;$('rank').onclick=openRank;$('rk-back').onclick=()=>{menu();show('menu')};
+$('rk-tab').onclick=e=>{const b=e.target.closest('button');if(b){rkMode=b.dataset.v;board()}};
+$('rk-play').onclick=()=>{cfg.mode=rkMode;Object.assign(cfg,RULES[rkMode]);save();toMenu();enter(true)};
+$('a-login').onclick=()=>guard(async()=>{note('');const c=await cloud();await c.login();await whoami();await send();refresh()});
+$('a-exit').onclick=()=>guard(async()=>{const c=await cloud();await c.logout();note('');await whoami();refresh()});
+$('a-edit').onclick=()=>{note('');acct('nick');$('nick').focus()};$('a-cancel').onclick=()=>{note('');acct('in')};
+$('a-nick').onsubmit=e=>{e.preventDefault();const n=$('nick').value.trim().replace(/\s+/g,' ');if(n.length<2||n.length>16)return note('Use de 2 a 16 caracteres.');
+ guard(async()=>{const c=await cloud();await c.put('jogadores',me.uid,{nick:n});for(const k in COL){const o=await c.get(COL[k],me.uid);if(o)await c.put(COL[k],me.uid,{nick:n,pts:o.pts})}me.nick=n;note('');acct('in');await send();refresh()})};
+let sure=0;
+$('a-del').onclick=()=>{if(Date.now()-sure>6000){sure=Date.now();$('a-del').textContent='Confirmar: apagar tudo';setTimeout(()=>$('a-del').textContent='Apagar meus dados',6000);return}
+ sure=0;$('a-del').textContent='Apagar meus dados';guard(async()=>{const c=await cloud();for(const k of[COL.gap,COL.range,'jogadores'])await c.del(k,me.uid);await c.logout();await whoami();note('Apelido e marcas apagados do ranking.');refresh()})};
+
 /* ---------- início ---------- */
-window.__mira={gl,set gt(v){gt=v},bang,get R(){return R},get s(){return s},get st(){return st},get targets(){return targets},get count(){return count},cfg,step,fire,draw,vfov,setCur:c=>cur=c};
+if(location.hostname=='localhost')window.__mira={fake(c){cl=Promise.resolve(c)},cloud,gl,set gt(v){gt=v},bang,get R(){return R},get s(){return s},get st(){return st},get targets(){return targets},get count(){return count},cfg,step,fire,draw,vfov,setCur:c=>cur=c};
 let ok=!!gl;if(ok)try{initGL()}catch(e){console.error(e);ok=false}
 if(ok){sync();build();menu();show('menu');requestAnimationFrame(frame)}else show('err');
 }
