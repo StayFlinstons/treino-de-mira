@@ -9,7 +9,14 @@ Treinador de mira em 3D que roda direto no navegador, sem instalar nada.
 
 ## Armas
 
-Rifle Mosin com ferrolho, revólver Uppercut com tambor e cão animados, pistola ou sem arma. São só visuais: não mudam a cadência nem a pontuação. Projeto pessoal de fã, sem ligação com Hunt: Showdown ou a Crytek.
+Primeiro se escolhe o jogo, depois a arma:
+
+- **Hunt:** Mosin e Uppercut
+- **Valorant:** Vandal e Ghost
+- **CS2:** AK-47 e Desert Eagle
+- **Outras:** pistola simples ou sem arma
+
+São só visuais: não mudam a cadência nem a pontuação. Projeto pessoal de fã, com modelos feitos do zero, sem ligação com a Crytek, a Riot Games ou a Valve.
 
 ## Como usar
 
