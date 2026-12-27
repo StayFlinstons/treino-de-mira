@@ -68,7 +68,8 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--hot);cursor
 .bars u{height:14px;background:var(--deep2);border-radius:3px;overflow:hidden;text-decoration:none}
 .bars u::before{content:"";display:block;height:100%;width:var(--w);background:var(--sand)}
 .bars em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
-#acct>div,#acct>form{display:grid;gap:10px}#a-msg{margin-top:12px;font-weight:600;color:var(--sand)}
+#acct>div,#acct>form{display:grid;gap:10px}#who{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}#who b{font-weight:600;overflow-wrap:anywhere}#a-retry{margin-top:10px}
+#a-msg{margin-top:12px;font-weight:600;color:var(--sand)}
 .acts{display:flex;flex-wrap:wrap;gap:8px}.acts .btn{padding:8px 14px}.btn:disabled{opacity:.55;cursor:default}
 .gbtn{background:#fff;color:#1f1f1f;display:flex;align-items:center;justify-content:center;gap:12px}.gbtn:hover{background:#e8eef0}
 #rk-list{list-style:none;margin:0;padding:0}#rk-list li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:8px;padding:9px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -115,14 +116,22 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--hot);cursor
 </div>
 
 <aside id="panel">
-  <section class="view" id="v-menu">
+  <section class="view" id="v-home" hidden>
     <h1>Treino de mira</h1>
+    <p class="lead">Treine headshot no vão e alvos aleatórios. Com login do Google, toda rodada conta no ranking.</p>
+    <div id="h-slot"></div>
+    <button class="btn" id="guest">Jogar como convidado</button>
+    <p class="note">Como convidado, seus recordes ficam só neste navegador.</p>
+  </section>
+
+  <section class="view" id="v-menu" hidden>
+    <h1>Treino de mira</h1>
+    <div id="who" hidden><b id="w-name"></b><div class="acts"><button class="btn" id="w-in">Entrar</button><button class="btn" id="rank">Ranking</button></div></div>
     <div class="modes">
       <button id="m-gap"><svg viewBox="0 0 160 84" aria-hidden="true"><path fill="#f0dfc2" d="M0 0h160v84H0z"/><path fill="#1d6e79" d="M0 56h160v14H0z"/><path fill="#c79a68" d="M0 70h160v14H0z"/><g stroke="#12343b" stroke-width="7" stroke-linecap="round" fill="none"><path d="m80 34-5 20 10 8-3 13M75 54 65 62l-10 2M80 38l9 8 8-4"/></g><circle cx="83" cy="24" r="7" fill="#d81e5b"/><path fill="#d99f66" d="M0 10h52v68H0zM112 10h48v68h-48z"/><path fill="#b87d4a" d="M46 10h6v68h-6z"/><path fill="#f3cf9b" d="M0 6h54v6H0zM110 6h50v6h-50z"/><path d="M83 14v5M83 29v5M73 24h5M88 24h5" stroke="#0c3940" stroke-width="2"/></svg><span>Vão entre paredes</span></button>
       <button id="m-range"><svg viewBox="0 0 160 84" aria-hidden="true"><path fill="#1d6e79" d="M0 0h160v84H0z"/><path fill="#c79a68" d="M0 72h160v12H0z"/><g fill="#0f4a53"><circle cx="45" cy="36" r="13"/><circle cx="121" cy="29" r="13"/><circle cx="91" cy="57" r="10"/></g><g fill="#ff4d6a"><circle cx="41" cy="32" r="13"/><circle cx="117" cy="25" r="13"/><circle cx="88" cy="54" r="10"/></g><g fill="#ff98a9"><circle cx="37" cy="27" r="4"/><circle cx="113" cy="20" r="4"/><circle cx="85" cy="51" r="3"/></g><path d="M117 15v5M117 30v5M107 25h5M122 25h5" stroke="#fff" stroke-width="2"/></svg><span>Alvos aleatórios</span></button>
     </div>
     <p class="lead" id="desc"></p>
-    <button class="btn" id="rank">Ranking online</button>
     <div class="opt"><b>Arma</b><div class="seg" id="o_arma" role="group" aria-label="Arma"><button data-v="mosin">Mosin</button><button data-v="uppercut">Uppercut</button><button data-v="pistola">Pistola</button><button data-v="nenhuma">Sem arma</button></div></div>
     <div id="opts" style="display:grid;gap:14px"></div>
     <p class="note" id="best"></p>
@@ -190,9 +199,10 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--hot);cursor
         <form id="a-nick" hidden><label class="fld"><b>Seu apelido no ranking</b><input id="nick" type="text" maxlength="16" autocomplete="off" spellcheck="false"></label><div class="acts"><button class="btn">Salvar apelido</button><button class="btn" type="button" id="a-cancel">Cancelar</button></div></form>
         <div id="a-in" hidden><p>Jogando como <b id="a-name"></b></p><div class="acts"><button class="btn" id="a-edit">Trocar apelido</button><button class="btn" id="a-exit">Sair</button><button class="btn" id="a-del">Apagar meus dados</button></div></div>
         <p id="a-msg" role="status" hidden></p>
+        <button class="btn" id="a-retry" hidden>Tentar salvar de novo</button>
       </div>
     </div>
-    <div class="foot"><button class="btn go" id="rk-play">Jogar ranqueada</button><button class="btn" id="rk-back">Menu</button></div>
+    <div class="foot"><button class="btn go" id="rk-back">Voltar ao menu</button></div>
   </section>
 
   <section class="view" id="v-err" hidden><h2>Não deu para abrir a cena 3D</h2><p class="lead">Este treino precisa de WebGL 2. Ative a aceleração de hardware nas configurações do navegador e recarregue a página.</p></section>
@@ -209,9 +219,16 @@ const GAMES={valorant:['Valorant',.07],cs2:['CS2 / CS:GO',.022],hunt:['Hunt: Sho
 const COLORS=['#d81e5b','#7b2ff2','#0b7fd6','#f0b400','#12a150'], XCOL=['#00e5a8','#ffffff','#ff2d55','#ffe600','#00c8ff','#111111'];
 const cfg={mode:'gap',gapW:3.5,dist:9,spd:'mista',side:'ambos',n:30,aim:'fixa',style:'tres',size:.28,area:3.6,dur:60,
   game:'valorant',sens:.4,dpi:800,fov:103,xc:'#00e5a8',len:7,gap:3,th:2,dot:false,out:true,tc:'#d81e5b',vol:60,arma:'mosin',visual:'completo',showfps:false,fs:false};
+// pontos: quanto mais difícil a configuração, mais vale cada acerto
+const near=(o,v)=>o[v]??1;
+const rangeMul=(st,sz,ar,du)=>near({tres:1,um:1.15,reflexo:2.5},st)*near({.42:.7,.28:1,.16:1.6},sz)*near({2.2:.85,3.6:1,6:1.25},ar)*near({30:.95,60:1,120:1.1},du)*60/du;
+const to50=v=>Math.min(30000,Math.max(0,Math.round(v/50)*50)); // o firestore.rules exige múltiplo de 50, até 30000
+const headPts=r=>100*r.sp/4*(1+Math.max(0,-r.z-10.6)/52)*near({2:1.2,3.5:1,5:.9},cfg.gapW)*(cfg.side=='ambos'?1:.9);
 let hist={};
-try{const s=JSON.parse(localStorage.getItem('mira-v1')||'{}');Object.assign(cfg,s.cfg);if(cfg.gun===false&&!s.cfg.arma)cfg.arma='nenhuma';delete cfg.gun;hist=s.hist||{}}catch{}
-const save=()=>{try{localStorage.setItem('mira-v1',JSON.stringify({cfg,hist}))}catch{}};
+try{const s=JSON.parse(localStorage.getItem('mira-v1')||'{}');Object.assign(cfg,s.cfg);if(cfg.gun===false&&!s.cfg.arma)cfg.arma='nenhuma';delete cfg.gun;hist=s.hist||{};
+ if(!s.v)for(const k in hist)if(k.startsWith('range|')){const p=k.split('|');hist[k]=hist[k].map(v=>to50(v*rangeMul(p[1],p[2],p[3],+p[4])))} // recordes antigos na escala nova
+}catch{}
+const save=()=>{try{localStorage.setItem('mira-v1',JSON.stringify({cfg,hist,v:2}))}catch{}};
 const SPD={lenta:[2,3.5],media:[3.5,5.5],rapida:[5.5,8],mista:[2,8]};
 const OPTS={
  gap:[
@@ -396,7 +413,7 @@ let st='menu', yaw=0, pitch=0, targets=[], bits=[], marks=[], recoil=0, gt=9, sp
 const CENTER=2.05;
 function reset(){
  yaw=0;pitch=cfg.mode=='range'?.04:0;targets=[];bits=[];marks=[];R=null;recoil=cool=0;count=3;tNext=.4;
- s={shots:0,hits:0,hs:0,body:0,miss:0,pass:0,waste:0,streak:0,best:0,done:0,left:cfg.dur,times:[],off:[],tim:[],band:[[0,0],[0,0],[0,0]],dband:[[0,0],[0,0],[0,0]],lost:0};
+ s={shots:0,hits:0,hs:0,body:0,miss:0,pass:0,waste:0,streak:0,best:0,done:0,left:cfg.dur,times:[],off:[],tim:[],band:[[0,0],[0,0],[0,0]],dband:[[0,0],[0,0],[0,0]],lost:0,pts:0};
 }
 function spawnT(){
  const r=cfg.size,ax=cfg.area,ay=ax<3?.9:1.25;let p,k=0;
@@ -438,7 +455,7 @@ function fire(){
    const h=hitAt(R.head[2]),ms=(h[0]-R.head[0])*R.dir/R.sp*1000; // positivo: tiro antes da cabeça chegar
    const head=!wall&&segHit(d,[R.head,R.head,.14]), bod=!head&&!wall&&body.some(q=>segHit(d,q));
    s.shots++;s.tim.push([ms,head]);const w=Math.abs(ms)<1?'':` ${nf(Math.abs(ms))} ms ${ms>0?'cedo':'tarde'}`;
-   if(head){R.shot='hs';s.hs++;streak(1);burst(R.head,cfg.tc,22,2.4);sfx.hs();mkT=.22;say('Headshot',1)}
+   if(head){R.shot='hs';s.hs++;s.pts+=headPts(R);streak(1);burst(R.head,cfg.tc,22,2.4);sfx.hs();mkT=.22;say('Headshot',1)}
    else if(bod){R.shot='body';s.body++;streak(0);burst(h,cfg.tc,6,1.5);sfx.body();mkT=.14;say('Corpo'+(w?','+w:''))}
    else{R.shot='miss';s.miss++;streak(0);say((ms>0?'Cedo,':'Tarde,')+` ${nf(Math.abs(ms))} ms`)}
    if(R.shot!='miss')R.dead=.001;
@@ -570,14 +587,15 @@ function draw(){
 }
 const txt=(id,v)=>{const e=$(id);if(e.textContent!==v)e.textContent=v};
 function hud(dt){
- if(cfg.mode=='gap'){txt('h1',`${s.done}/${cfg.n}`);txt('h2',String(s.hs));txt('h3',s.done?nf(s.hs/s.done*100)+'%':'–')}
+ if(cfg.mode=='gap'){txt('h1',`${s.done}/${cfg.n}`);txt('h2',String(s.hs));txt('h3',nf(gapPts()))}
  else{txt('h1',nf(Math.ceil(s.left)));txt('h2',nf(points()));txt('h3',s.shots?nf(s.hits/s.shots*100)+'%':'–')}
  txt('h4',String(s.streak));txt('count',count>0?String(Math.ceil(count)):'');
  msgT=Math.max(0,msgT-dt);mkT=Math.max(0,mkT-dt);$('msg').style.opacity=Math.min(1,msgT*4);$('mk').style.opacity=Math.min(1,mkT*8);
  const fx=free&&!(cfg.mode=='gap'&&cfg.aim=='fixa'),x=fx?(cur[0]+1)/2*innerWidth:innerWidth/2,y=fx?(1-cur[1])/2*innerHeight:innerHeight/2;
  $('xh').style.left=x+'px';$('xh').style.top=y+'px';$('mk').style.left=x+'px';$('mk').style.top=y+'px';
 }
-const points=()=>Math.max(0,s.hits*100-s.miss*50-s.lost*50);
+const points=()=>to50((s.hits*100-s.miss*50-s.lost*50)*rangeMul(cfg.style,cfg.size,cfg.area,cfg.dur));
+const gapPts=()=>Math.min(10000,Math.round(s.pts*30/cfg.n*near({15:.85,30:1,50:1.1},cfg.n)));
 let fn=0,ft=0;
 function frame(t){
  fn++;if(t-ft>=500){txt('fps',Math.round(fn*1000/(t-ft))+' FPS');fn=0;ft=t}
@@ -593,7 +611,7 @@ async function lock(){
  try{let p=el.requestPointerLock({unadjustedMovement:true});if(p)await p;return true}
  catch(e){if(e.name=='NotSupportedError')try{const p=el.requestPointerLock();if(p)await p;return true}catch{}return false}
 }
-const show=v=>{for(const k of['menu','set','pause','res','rank','err'])$('v-'+k).hidden=k!=v;$('panel').hidden=!v;$('hud').hidden=!!v;$('panel').scrollTop=0;document.body.style.cursor=v?'':'none'};
+const show=v=>{for(const k of['home','menu','set','pause','res','rank','err'])$('v-'+k).hidden=k!=v;$('panel').hidden=!v;$('hud').hidden=!!v;$('panel').scrollTop=0;document.body.style.cursor=v?'':'none'};
 async function enter(fresh){
  audio();const l=lock();if(cfg.fs&&!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});
  const ok=await l;
@@ -601,11 +619,11 @@ async function enter(fresh){
  else if(everLocked){if(st=='pause')$('ptext').textContent='O navegador pede um instante antes de prender o mouse de novo. Clique outra vez.';return}
  else free=true;
  if(fresh){reset();s.free=free}else count=Math.max(count,1.5);
- const gap=cfg.mode=='gap';txt('l1',gap?'Bonecos':'Segundos');txt('l2',gap?'Headshots':'Pontos');txt('l3',gap?'Taxa de HS':'Precisão');
+ const gap=cfg.mode=='gap';txt('l1',gap?'Bonecos':'Segundos');txt('l2',gap?'Headshots':'Pontos');txt('l3',gap?'Pontos':'Precisão');
  $('tiptx').textContent=(gap?cfg.aim=='fixa'?'Não mova o mouse, só clique quando a cabeça cruzar a mira. Um tiro por boneco.':'Segure a mira na altura da cabeça. Um tiro por boneco.':'Clique para atirar.')+' Esc pausa.'+(free&&!(gap&&cfg.aim=='fixa')?' O mouse não foi preso; a mira segue o cursor.':'');
  msgT=mkT=0;last=performance.now();st='play';show('');
 }
-function pause(){if(st!='play')return;st='pause';s.paused=true;unlock();$('ptext').textContent=cfg.mode=='gap'?`${s.done} de ${cfg.n} bonecos, ${s.hs} headshots.`:`${nf(Math.ceil(s.left))} segundos restantes, ${nf(points())} pontos.`;show('pause')}
+function pause(){if(st!='play')return;st='pause';if(R&&!R.shot){R=null;tNext=rnd(.35,1.7)}unlock();$('ptext').textContent=cfg.mode=='gap'?`${s.done} de ${cfg.n} bonecos, ${s.hs} headshots.`:`${nf(Math.ceil(s.left))} segundos restantes, ${nf(points())} pontos.`;show('pause')}
 const unlock=()=>{if(document.pointerLockElement)document.exitPointerLock()};
 function toMenu(){st='menu';targets=[];bits=[];marks=[];R=null;tNext=0;yaw=0;pitch=0;unlock();build();menu();show('menu')}
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&!free)pause()});
@@ -663,7 +681,7 @@ function finish(){
  st='res';unlock();const gap=cfg.mode=='gap',val=gap?Math.round(s.hs/s.done*100):points(),k=keyOf(),h=hist[k]||(hist[k]=[]),old=h.length?Math.max(...h):null;h.push(val);if(h.length>30)h.splice(h.indexOf(Math.min(...h)),1);save();
  $('rt').textContent=old===null?'Primeira marca registrada':val>old?'Novo recorde':val==old?'Recorde igualado':'Fim da rodada';
  $('rb').textContent=gap?val+'%':nf(val);
- $('rs').textContent=(gap?`${s.hs} headshots em ${s.done} bonecos.`:`pontos em ${cfg.dur} segundos.`)+(old!==null&&val<old?` Seu recorde é ${gap?old+'%':nf(old)}.`:'');
+ $('rs').textContent=(gap?`${s.hs} headshots em ${s.done} bonecos, ${nf(gapPts())} pontos.`:`pontos em ${cfg.dur} segundos.`)+(old!==null&&val<old?` Seu recorde é ${gap?old+'%':nf(old)}.`:'');
  const rows=gap?[['Tiros no corpo',s.body],['Tiros errados',s.miss],['Passaram sem tiro',s.pass],['Melhor sequência',s.best]]:[['Alvos acertados',s.hits],['Precisão',s.shots?nf(s.hits/s.shots*100)+'%':'–'],['Tempo médio por alvo',s.times.length?nf(avg(s.times)*1000)+' ms':'–'],[cfg.style=='reflexo'?'Alvos que sumiram':'Melhor sequência',cfg.style=='reflexo'?s.lost:s.best]];
  $('rl').innerHTML=rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
  let x='';
@@ -674,14 +692,12 @@ function finish(){
  $('rx').innerHTML=x;targets=[];bits=[];R=null;tNext=.5;yaw=pitch=0;settle();show('res');
 }
 
-/* ---------- ranking online (Firebase) ---------- */
+/* ---------- conta e ranking online (Firebase) ---------- */
 // esta configuração é pública por natureza; quem protege os dados é o firestore.rules
 const FIRE={apiKey:'AIzaSyDfs-C2ufvocq4PFlBYVgZlKQvHsTFRFvA',authDomain:'myapplication-f5ac310e.firebaseapp.com',projectId:'myapplication-f5ac310e',storageBucket:'myapplication-f5ac310e.firebasestorage.app',messagingSenderId:'797556796932',appId:'1:797556796932:web:512e01ebb7cef985c30f51'};
 const ONLINE=['stayflinstons.github.io','localhost'].includes(location.hostname);
-const RULES={gap:{aim:'fixa',spd:'mista',gapW:3.5,dist:'varia',side:'ambos',n:30},range:{style:'tres',size:.28,area:3.6,dur:60}};
 const COL={gap:'ranking_vao',range:'ranking_alvos'};
-const ranked=()=>KEYS[cfg.mode].every(k=>cfg[k]===RULES[cfg.mode][k]);
-let cl=null, me=null, pend=null, rkMode='gap', rkTok=0, editing=false;
+let cl=null, me=null, pend=null, rkMode='gap', rkTok=0;
 const cloud=()=>cl||(cl=(async()=>{
  const[A,U,D]=await Promise.all(['app','auth','firestore-lite'].map(x=>import(`https://www.gstatic.com/firebasejs/12.7.0/firebase-${x}.js`)));
  const app=A.initializeApp(FIRE),auth=U.getAuth(app),db=D.getFirestore(app);auth.languageCode='pt-BR';await auth.authStateReady();
@@ -692,13 +708,17 @@ const cloud=()=>cl||(cl=(async()=>{
   top:async c=>(await D.getDocs(D.query(D.collection(db,c),D.orderBy('pts','desc'),D.limit(20)))).docs.map(d=>({id:d.id,...d.data()})),
   above:async(c,p)=>(await D.getCount(D.query(D.collection(db,c),D.where('pts','>',p)))).data().count};
 })().catch(e=>{cl=null;throw e}));
-const oops=e=>{console.warn(e);const c=String(e?.code||'');return c.includes('popup-closed')||c.includes('cancelled-popup')?'Login cancelado.':c.includes('popup-blocked')?'O navegador bloqueou a janela de login. Libere pop-ups para este site e tente de novo.':c.includes('permission-denied')?'O banco recusou o pedido. As regras do ranking podem não estar publicadas ainda.':'Não consegui falar com o ranking. Confira a internet e tente de novo.'};
+const oops=e=>{console.warn(e);const c=String(e?.code||'');return c.includes('popup-closed')||c.includes('cancelled-popup')?'Login cancelado.':c.includes('popup-blocked')?'O navegador bloqueou a janela de login. Libere pop-ups para este site e tente de novo.':c.includes('permission-denied')?'O banco recusou o pedido. Confira as regras do Firestore.':'Não consegui falar com o servidor. Confira a internet e tente de novo.'};
 const note=t=>{$('a-msg').textContent=t||'';$('a-msg').hidden=!t};
-const score=(m,p)=>m=='gap'?`${Math.floor(p/1000)} HS, ${999-p%1000} ms`:nf(p)+' pontos';
+const view=v=>!$('v-'+v).hidden;
+function who(){ // faixa do menu
+ $('who').hidden=!ONLINE;$('w-name').textContent=me?.nick?`Jogando como ${me.nick}`:'Jogando como convidado';$('w-in').hidden=!!me?.nick;
+}
 function acct(state){
- for(const k of['load','out','nick','in'])$('a-'+k).hidden=k!=state;
+ for(const k of['load','out','nick','in'])$('a-'+k).hidden=k!=state;$('a-retry').hidden=true;$('guest').hidden=state=='nick';
  if(state=='in')$('a-name').textContent=me.nick;
- if(state=='nick'){$('nick').value=me?.nick||'';$('a-cancel').hidden=!me?.nick}
+ if(state=='nick'){$('nick').value=me?.nick||'';$('a-cancel').textContent=me?.nick?'Cancelar':'Sair'}
+ who();
 }
 async function whoami(){
  const c=await cloud(),uid=c.uid();me=null;
@@ -706,38 +726,44 @@ async function whoami(){
  acct(!me?'out':me.nick?'in':'nick');
 }
 async function place(m,p){const c=await cloud();return await c.above(COL[m],p)+1}
-async function send(){ // envia a rodada pendente, se for melhor que a marca salva
- if(!pend||!me?.nick)return;const p=pend,c=await cloud(),old=(await c.get(COL[p.m],me.uid))?.pts||0;
- if(p.pts>old)await c.put(COL[p.m],me.uid,{nick:me.nick,pts:p.pts});
- if(pend==p)pend=null;const n=await place(p.m,Math.max(p.pts,old));
- note(p.pts>old?`Marca salva. Você está em ${n}º lugar.`:`Sua melhor marca continua sendo ${score(p.m,old)}. Você está em ${n}º lugar.`);
+async function send(){ // salva a rodada pendente se for melhor que a marca atual
+ if(!pend||!me?.nick)return;const p=pend;
+ try{
+  const c=await cloud(),old=(await c.get(COL[p.m],me.uid))?.pts||0;
+  if(p.pts>old)await c.put(COL[p.m],me.uid,{nick:me.nick,pts:p.pts});
+  const n=await place(p.m,Math.max(p.pts,old));if(pend!=p)return;pend=null;$('a-retry').hidden=true;
+  note(p.pts>old?`Sua melhor marca foi salva. Você está em ${n}º lugar.`:`Sua melhor marca continua sendo ${nf(old)} pontos. Você está em ${n}º lugar.`);
+ }catch(e){if(pend==p){note(oops(e));$('a-retry').hidden=false}}
 }
-async function guard(f){for(const b of $('acct').querySelectorAll('button'))b.disabled=true;try{await f()}catch(e){note(oops(e))}for(const b of $('acct').querySelectorAll('button'))b.disabled=false}
-const refresh=()=>{if(!$('v-rank').hidden)board()};
+async function guard(f){const B=$('acct').querySelectorAll('button');for(const b of B)b.disabled=true;try{await f()}catch(e){if(!$('a-load').hidden)acct('out');note(oops(e))}for(const b of B)b.disabled=false}
+const refresh=()=>{if(view('rank'))board();if(view('home')&&me?.nick)toMenu();if(view('res')&&me?.nick){$('a-in').hidden=true;$('r-why').textContent='Ranking online'}};
 async function board(){
- const tk=++rkTok,m=rkMode,L=$('rk-list');press($('rk-tab'),m);$('rk-pos').textContent='';$('rk-rule').textContent=m=='gap'?'30 bonecos, velocidade misturada, distância que varia, vão médio e mira travada. No empate, ganha quem tem o menor desvio.':'Três alvos médios por vez, área média, 60 segundos. Cada erro tira 50 pontos.';
+ const tk=++rkTok,m=rkMode,L=$('rk-list');press($('rk-tab'),m);$('rk-pos').textContent='';$('rk-rule').textContent=m=='gap'?'Cada headshot vale mais se o boneco for rápido, estiver longe ou o vão for estreito.':'Alvos pequenos, área aberta e alvos que somem valem mais. Cada erro desconta.';
  L.replaceChildren();$('rk-info').hidden=false;$('rk-info').textContent='Carregando o ranking…';
  try{
   const c=await cloud(),r=await c.top(COL[m]);if(tk!=rkTok)return;
   $('rk-info').hidden=!!r.length;$('rk-info').textContent='Ninguém pontuou ainda. O primeiro lugar está livre.';
-  r.forEach((x,i)=>{const li=document.createElement('li');if(x.id==me?.uid)li.className='me';for(const t of[`${i+1}º`,x.nick,score(m,x.pts)]){const e=document.createElement('span');e.textContent=t;li.append(e)}L.append(li)});
-  if(me&&!r.some(x=>x.id==me.uid)){const mine=await c.get(COL[m],me.uid);if(mine){const n=await place(m,mine.pts);if(tk==rkTok)$('rk-pos').textContent=`Você está em ${n}º lugar, com ${score(m,mine.pts)}.`}}
+  r.forEach((x,i)=>{const li=document.createElement('li');if(x.id==me?.uid)li.className='me';for(const t of[`${i+1}º`,x.nick,nf(x.pts)+' pontos']){const e=document.createElement('span');e.textContent=t;li.append(e)}L.append(li)});
+  if(me&&!r.some(x=>x.id==me.uid)){const mine=await c.get(COL[m],me.uid);if(mine){const n=await place(m,mine.pts);if(tk==rkTok)$('rk-pos').textContent=`Você está em ${n}º lugar, com ${nf(mine.pts)} pontos.`}}
  }catch(e){if(tk==rkTok)$('rk-info').textContent=oops(e)}
 }
-function openRank(){rkMode=cfg.mode;$('rk-slot').append($('acct'));note('');acct('load');show('rank');guard(whoami).then(refresh);board()}
-function settle(){ // fim da rodada
- const a=$('acct');pend=null;note('');if(!ONLINE||!ranked()){a.hidden=true;$('r-rk').hidden=true;return}
- const m=cfg.mode,why=s.paused?'Rodada pausada não entra no ranking.':s.free&&m=='range'?'Sem o mouse preso, a rodada não entra no ranking.':'';
- const pts=m=='gap'?s.hs&&s.hs*1000+999-Math.min(999,Math.round(avg(s.tim.map(t=>Math.abs(t[0]))))):points();
- $('r-rk').hidden=false;$('r-why').textContent=why||(pts?'Rodada ranqueada.':'Faça pelo menos um ponto para entrar no ranking.');a.hidden=!!why||!pts;$('r-slot').append(a);
- if(a.hidden)return;pend={m,pts};acct('load');guard(async()=>{await whoami();await send()});
+function openRank(){rkMode=cfg.mode;$('rk-slot').append($('acct'));note('');acct('load');show('rank');guard(whoami).then(board)}
+function home(){ // entrada: Google ou convidado; quem já entrou antes vai direto ao menu
+ $('h-slot').append($('acct'));note('');acct('load');show('home');guard(whoami).then(refresh);
 }
-$('rank').hidden=!ONLINE;$('rank').onclick=openRank;$('rk-back').onclick=()=>{menu();show('menu')};
+function settle(){ // fim da rodada: com login a marca vai sozinha
+ const a=$('acct'),m=cfg.mode;pend=null;note('');$('r-rk').hidden=!ONLINE;if(!ONLINE)return;
+ const pts=m=='gap'?gapPts():points(),why=s.free&&m=='range'?'Sem o mouse preso, a rodada não entra no ranking.':pts?'':'Faça pelo menos um ponto para entrar no ranking.';
+ $('r-why').textContent=why||(me?.nick?'Ranking online':'Entre com Google para salvar esta rodada no ranking');a.hidden=!!why;$('r-slot').append(a);if(why)return;
+ pend={m,pts};if(me?.nick){acct('');note('Salvando sua marca…');send()}else{acct('load');guard(async()=>{await whoami();await send();refresh()})}
+}
+$('rank').onclick=openRank;$('rk-back').onclick=toMenu;$('w-in').onclick=home;
+$('guest').onclick=toMenu;$('a-retry').onclick=()=>{note('Salvando sua marca…');send()};
 $('rk-tab').onclick=e=>{const b=e.target.closest('button');if(b){rkMode=b.dataset.v;board()}};
-$('rk-play').onclick=()=>{cfg.mode=rkMode;Object.assign(cfg,RULES[rkMode]);save();toMenu();enter(true)};
+const leave=()=>guard(async()=>{const c=await cloud();await c.logout();note('');await whoami();refresh()});
 $('a-login').onclick=()=>guard(async()=>{note('');const c=await cloud();await c.login();await whoami();await send();refresh()});
-$('a-exit').onclick=()=>guard(async()=>{const c=await cloud();await c.logout();note('');await whoami();refresh()});
-$('a-edit').onclick=()=>{note('');acct('nick');$('nick').focus()};$('a-cancel').onclick=()=>{note('');acct('in')};
+$('a-exit').onclick=leave;
+$('a-edit').onclick=()=>{note('');acct('nick');$('nick').focus()};$('a-cancel').onclick=()=>{note('');if(me?.nick)acct('in');else leave()};
 $('a-nick').onsubmit=e=>{e.preventDefault();const n=$('nick').value.trim().replace(/\s+/g,' ');if(n.length<2||n.length>16)return note('Use de 2 a 16 caracteres.');
  guard(async()=>{const c=await cloud();await c.put('jogadores',me.uid,{nick:n});for(const k in COL){const o=await c.get(COL[k],me.uid);if(o)await c.put(COL[k],me.uid,{nick:n,pts:o.pts})}me.nick=n;note('');acct('in');await send();refresh()})};
 let sure=0;
@@ -747,7 +773,7 @@ $('a-del').onclick=()=>{if(Date.now()-sure>6000){sure=Date.now();$('a-del').text
 /* ---------- início ---------- */
 if(location.hostname=='localhost')window.__mira={fake(c){cl=Promise.resolve(c)},cloud,gl,set gt(v){gt=v},bang,get R(){return R},get s(){return s},get st(){return st},get targets(){return targets},get count(){return count},cfg,step,fire,draw,vfov,setCur:c=>cur=c};
 let ok=!!gl;if(ok)try{initGL()}catch(e){console.error(e);ok=false}
-if(ok){sync();build();menu();show('menu');requestAnimationFrame(frame)}else show('err');
+if(ok){sync();build();menu();if(ONLINE)home();else{who();show('menu')}requestAnimationFrame(frame)}else show('err');
 }
 </script>
 </body>

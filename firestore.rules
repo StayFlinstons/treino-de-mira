@@ -24,14 +24,14 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['nick'])
         && apelido(request.resource.data.nick);
     }
-    // vão: headshots x 1000 + (999 - desvio médio em ms)
+    // vão: pontos por headshot, conforme a dificuldade
     match /ranking_vao/{uid} {
       allow read: if true;
       allow create: if nota(uid, 30999, 1);
       allow update: if nota(uid, 30999, 1) && request.resource.data.pts >= resource.data.pts;
       allow delete: if dono(uid);
     }
-    // alvos: pontos da rodada de 60 s
+    // alvos: pontos da rodada, conforme a dificuldade
     match /ranking_alvos/{uid} {
       allow read: if true;
       allow create: if nota(uid, 30000, 50);
