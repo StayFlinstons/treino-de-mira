@@ -187,8 +187,8 @@ const OPTS={
  gap:[
   ['aim','Mira',[['fixa','Travada no vão'],['livre','Livre no mouse']]],
   ['spd','Velocidade do boneco',[['lenta','Lenta'],['media','Média'],['rapida','Rápida'],['mista','Misturada']]],
+  ['dist','Distância do boneco',[[9,'Perto'],[14,'Média'],[22,'Longe'],['varia','Varia']]],
   ['gapW','Largura do vão',[[2,'Estreito'],[3.5,'Médio'],[5,'Largo']]],
-  ['dist','Distância',[[9,'Perto'],[14,'Média'],[22,'Longe']]],
   ['side','Vem de qual lado',[['ambos','Os dois'],['esq','Esquerda'],['dir','Direita']]],
   ['n','Bonecos por rodada',[[15,'15'],[30,'30'],[50,'50']]]],
  range:[
@@ -196,7 +196,8 @@ const OPTS={
   ['size','Tamanho',[[.42,'Grande'],[.28,'Médio'],[.16,'Pequeno']]],
   ['area','Área',[[2.2,'Fechada'],[3.6,'Média'],[6,'Aberta']]],
   ['dur','Duração',[[30,'30 s'],[60,'60 s'],[120,'2 min']]]]};
-const keyOf=()=>cfg.mode+'|'+OPTS[cfg.mode].map(o=>cfg[o[0]]).join('|');
+const KEYS={gap:['aim','spd','gapW','dist','side','n'],range:['style','size','area','dur']}; // não mudar a ordem: é a chave dos recordes salvos
+const keyOf=()=>cfg.mode+'|'+KEYS[cfg.mode].map(k=>cfg[k]).join('|');
 
 /* ---------- matrizes ---------- */
 const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o};
@@ -273,6 +274,8 @@ const lightM=cz=>{const z=SUN,x=norm(cross([0,1,0],z)),y=cross(z,x),c=[0,0,cz],r
 
 /* ---------- cenário ---------- */
 let world=[],dyn=[];
+// na distância que varia, o muro fica perto e o boneco passa mais ou menos fundo atrás dele
+const vary=()=>cfg.dist=='varia', wallD=()=>vary()?9:cfg.dist, backZ=()=>vary()?-27:-(cfg.dist+7);
 const WH=2.9, EYE=1.6, HEADY=1.6;
 const box=(x,y,z,sx,sy,sz,c,p=0,r=0)=>[BOX,M(T(x,y,z),Ry(r),S(sx,sy,sz)),hex(c),p];
 const ball=(x,y,z,r,c,p=0,ry=r,rz=r)=>[BALL,M(T(x,y,z),S(r,ry,rz)),hex(c),p];
@@ -280,7 +283,7 @@ const palm=(x,z,h)=>{const o=[];let a=[x,0,z];for(let i=1;i<=6;i++){const t=i/6,
  for(let i=0;i<9;i++){const f=i/9*6.283;let q=a;for(let k=1;k<=3;k++){const R=k*.95,b=[a[0]+Math.cos(f)*R,a[1]+.55-.27*(k-.6)**2,a[2]+Math.sin(f)*R];o.push([TUBE,seg(q,b,.05,.3-.07*k),hex(i%2?'#3c7a45':'#2f6a3e'),0]);q=b}}return o};
 const crate=(x,z,s,r=0,y=0)=>[box(x,y+s/2,z,s,s,s,'#9c6b3c',4,r),box(x,y+s*.04,z,s*1.03,s*.09,s*1.03,'#6e4726',0,r),box(x,y+s*.96,z,s*1.03,s*.09,s*1.03,'#6e4726',0,r)];
 function build(){
- const o=[box(0,-.5,-20,120,1,120,'#d8ad78',2)], g=cfg.gapW, D=cfg.dist, zb=cfg.mode=='gap'?-(D+7):-12;
+ const o=[box(0,-.5,-20,120,1,120,'#d8ad78',2)], g=cfg.gapW, D=wallD(), zb=cfg.mode=='gap'?backZ():-12;
  // cidade ao fundo
  [[-24,9,'#e3bd8c'],[-14,6.4,'#efd9b6'],[-5,8.6,'#dcae7a'],[6,6.8,'#f0dcbb'],[15,10,'#e0b682'],[26,7.5,'#ecd3ab']].forEach(([x,h,c],i)=>{const z=zb-13-(i%3)*4;o.push(box(x,h/2,z,9,h,7,c,3),box(x,h+.15,z,9.5,.35,7.5,'#f7e6c8'));for(let k=-1;k<2;k++)o.push(box(x+k*2.4,h-2,z+3.5,.9,1.4,.15,'#2b6470'))});
  o.push(box(-9.5,6.5,zb-20,3,13,3,'#e8c698',3),ball(-9.5,13,zb-20,1.9,'#1f8390',0,2.2),box(-9.5,11.6,zb-20,3.6,.4,3.6,'#f7e6c8'),ball(12,8.4,zb-19,3.6,'#1f8390'),box(12,4.2,zb-19,7.4,8.4,7,'#eccb9d',3));
@@ -305,15 +308,16 @@ function build(){
 
 /* ---------- boneco ---------- */
 let R=null, body=[];           // R: corredor atual; body: volumes do último quadro desenhado
-const RZ=()=>-cfg.dist-1.6;
+const half=z=>cfg.gapW/2*-z/(wallD()+.5); // metade do trecho visível na profundidade z
 function newRunner(){
  const [a,b]=SPD[cfg.spd], sp=rnd(a,b), dir=cfg.side=='esq'?1:cfg.side=='dir'?-1:Math.random()<.5?1:-1;
- return{dir,sp,x:-dir*(cfg.gapW/2+.5+sp*rnd(.45,1.3)),ph:rnd(0,6),dead:0,shot:null,vis:false};
+ const z=vary()?-rnd(10.6,23.6):-cfg.dist-1.6;
+ return{dir,sp,z,x:-dir*(half(z)+.4+sp*rnd(.45,1.3)),ph:rnd(0,6),dead:0,shot:null,vis:false};
 }
 function pose(r){
  const lean=.05+r.sp*.026, A=Math.min(1,.38+r.sp*.085), bob=Math.abs(Math.sin(r.ph))*.025, LB=.69;
  const hy=HEADY-Math.cos(lean)*LB+bob-.0125, hx=-Math.sin(lean)*LB, up=[Math.sin(lean),Math.cos(lean)];
- const f=r.dead?Math.min(1,r.dead/.42)**2:0, root=M(T(r.x,0,RZ()),S(r.dir,1,1),Rz(f*1.5));
+ const f=r.dead?Math.min(1,r.dead/.42)**2:0, root=M(T(r.x,0,r.z),S(r.dir,1,1),Rz(f*1.5));
  const pt=(x,y,z)=>at(root,[x,y,z]), al=(p,a,l)=>[p[0]+Math.sin(a)*l,p[1]-Math.cos(a)*l,p[2]];
  const c1=hex('#17343c'),c2=hex('#28525c'),c3=hex(cfg.tc),bt=hex('#1a1614'),out=[];body=[];
  const limb=(a,b,rr,c)=>{const p=pt(...a),q=pt(...b);out.push([TUBE,seg(p,q,rr),c,0],[BALL,M(T(...p),S(rr,rr,rr)),c,0],[BALL,M(T(...q),S(rr,rr,rr)),c,0]);body.push([p,q,rr])};
@@ -348,7 +352,7 @@ let st='menu', yaw=0, pitch=0, targets=[], bits=[], marks=[], recoil=0, gt=9, sp
 const CENTER=2.05;
 function reset(){
  yaw=0;pitch=cfg.mode=='range'?.04:0;targets=[];bits=[];marks=[];R=null;recoil=cool=0;count=3;tNext=.4;
- s={shots:0,hits:0,hs:0,body:0,miss:0,pass:0,waste:0,streak:0,best:0,done:0,left:cfg.dur,times:[],off:[],tim:[],band:[[0,0],[0,0],[0,0]],lost:0};
+ s={shots:0,hits:0,hs:0,body:0,miss:0,pass:0,waste:0,streak:0,best:0,done:0,left:cfg.dur,times:[],off:[],tim:[],band:[[0,0],[0,0],[0,0]],dband:[[0,0],[0,0],[0,0]],lost:0};
 }
 function spawnT(){
  const r=cfg.size,ax=cfg.area,ay=ax<3?.9:1.25;let p,k=0;
@@ -368,7 +372,7 @@ function ray(){
 }
 const segHit=(d,[a,b,r])=>{ // distância entre o raio (origem no olho) e um segmento
  const O=[0,EYE,0],u=sub(b,a),w=sub(O,a),B=dot(d,u),C=dot(u,u)||1e-6,D=dot(d,w),E=dot(u,w),k=C-B*B;let t=k<1e-6?E/C:clamp((E-B*D)/k,0,1);const q=[a[0]+u[0]*t,a[1]+u[1]*t,a[2]+u[2]*t],sq=dot(sub(q,O),d);return Math.hypot(...sub(q,[d[0]*sq,EYE+d[1]*sq,d[2]*sq]))<r};
-const visible=r=>Math.abs(r.head[0])<cfg.gapW/2*1.1+.12;
+const visible=r=>Math.abs(r.head[0])<half(r.z)+.12;
 function bang(){gt=0;spin++;(sfx[cfg.arma]||sfx.shot)()}
 function fire(){
  if(st!='play'||count>0||cool>0)return;
@@ -381,7 +385,7 @@ function fire(){
   if(hit){s.hits++;s.times.push(hit.age);streak(1);burst(hit.p,cfg.tc,14);targets.splice(targets.indexOf(hit),1);sfx.hit();mkT=.18;tNext=cfg.style=='reflexo'?rnd(.25,1):0;if(cfg.style!='reflexo')spawnT()}
   else{s.miss++;streak(0);if(d[2]<0)marks.push(hitAt(-11.38))}
  }else{
-  const D=cfg.dist,g=cfg.gapW/2,a=hitAt(-D),b=hitAt(-D-.5);
+  const D=wallD(),g=cfg.gapW/2,a=hitAt(-D),b=hitAt(-D-.5);
   if(d[2]>-.2)return;
   const wall=[a,b].find(p=>Math.abs(p[0])>g&&p[1]<WH);
   const live=R&&!R.dead&&!R.shot&&R.head&&visible(R);
@@ -396,11 +400,11 @@ function fire(){
    if(R.shot!='miss')R.dead=.001;
    tally(R);
   }
-  if(wall)marks.push([wall[0],wall[1],-D+.01]);else if(!live||R.shot=='miss')marks.push(hitAt(-D-6.74));
+  if(wall)marks.push([wall[0],wall[1],-D+.01]);else if(!live||R.shot=='miss')marks.push(hitAt(backZ()+.26));
  }
  if(marks.length>14)marks.shift();
 }
-function tally(r){const b=s.band[r.sp<3.5?0:r.sp<5.5?1:2];b[1]++;if(r.shot=='hs')b[0]++;s.done++}
+function tally(r){for(const b of[s.band[r.sp<3.5?0:r.sp<5.5?1:2],s.dband[r.z>-15?0:r.z>-19.3?1:2]]){b[1]++;if(r.shot=='hs')b[0]++}s.done++}
 
 /* ---------- simulação ---------- */
 let demoT=0;
@@ -422,8 +426,8 @@ function step(dt){
   if(R.dead){R.dead+=dt;R.x+=R.dir*R.sp*dt*Math.max(0,1-R.dead*2.6);if(R.dead>.75){R=null;tNext=rnd(.35,1.7)}return}
   if(!play&&calm)return;
   const a=Math.floor(R.ph/Math.PI);R.x+=R.dir*R.sp*dt;R.ph+=dt*R.sp*Math.PI*2/(1.15+R.sp*.22);
-  if(play&&Math.floor(R.ph/Math.PI)!=a)noise(clamp(.34-Math.abs(R.x)*.03,.06,.34),.09,Math.abs(R.x)>cfg.gapW/2?420:900,'lowpass',clamp(R.x/4,-.9,.9));
-  if(R.x*R.dir>cfg.gapW/2+1.1){if(play&&!R.shot){R.shot='pass';s.pass++;streak(0);tally(R);sfx.pass();say('Passou')}R=null;tNext=play?rnd(.35,1.9):.5}
+  if(play&&Math.floor(R.ph/Math.PI)!=a)noise(clamp(.34-Math.abs(R.x)*.03-(-R.z-10)*.008,.05,.34),.09,Math.abs(R.x)>half(R.z)?420:900,'lowpass',clamp(R.x/4,-.9,.9));
+  if(R.x*R.dir>half(R.z)+1){if(play&&!R.shot){R.shot='pass';s.pass++;streak(0);tally(R);sfx.pass();say('Passou')}R=null;tNext=play?rnd(.35,1.9):.5}
  }
 }
 
@@ -505,9 +509,9 @@ function draw(){
  for(const m of marks)dyn.push([BALL,M(T(...m),S(.035,.035,.012)),[.02,.015,.01],0]);
  // projeção: no menu, o centro da cena vai para a área livre
  let v=vfov(),ox=0,oy=0;const as=innerWidth/innerHeight;
- if(menu){const r=$('panel').getBoundingClientRect();if(r.width<innerWidth-2)ox=r.width/innerWidth;else oy=1-r.top/innerHeight;if(!inGame)v=(oy?1.9:cfg.mode=='gap'?.62+(3.5-Math.min(3.5,cfg.dist/6))*.12:.85)}
+ if(menu){const r=$('panel').getBoundingClientRect();if(r.width<innerWidth-2)ox=r.width/innerWidth;else oy=1-r.top/innerHeight;if(!inGame)v=(oy?1.9:cfg.mode=='gap'?.62+(3.5-Math.min(3.5,wallD()/6))*.12:.85)}
  const f=1/Math.tan(v/2),n=.02,F=160,Pj=new Float32Array([f/as,0,0,0,0,f,0,0,-ox,-oy,(F+n)/(n-F),-1,0,0,2*F*n/(n-F),0]);
- const kick=st=='play'?recoil*recoil*.004:0,Rv=M(Rx(-pitch-kick),Ry(-yaw)),VP=M(Pj,Rv,T(0,-EYE,0)),LP=lightM(cfg.mode=='gap'?-cfg.dist:-9),all=world.concat(dyn);
+ const kick=st=='play'?recoil*recoil*.004:0,Rv=M(Rx(-pitch-kick),Ry(-yaw)),VP=M(Pj,Rv,T(0,-EYE,0)),LP=lightM(cfg.mode=='gap'?vary()?-15:-cfg.dist:-9),all=world.concat(dyn);
  gl.bindFramebuffer(gl.FRAMEBUFFER,FB);gl.viewport(0,0,2048,2048);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(PD.p);gl.uniformMatrix4fv(PD.u.LP,false,LP);
  for(const[m,x]of all){gl.bindVertexArray(m.a);gl.uniformMatrix4fv(PD.u.Mo,false,x);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0)}
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -605,6 +609,7 @@ press($('o_arma'),cfg.arma);$('o_arma').onclick=e=>{const b=e.target.closest('bu
 $('cfg').onclick=()=>show('set');$('back').onclick=()=>show('menu');
 
 /* ---------- resultado ---------- */
+const bars=(n,b)=>`<div class="bars">${n.map((t,i)=>b[i][1]?`<div><span>${t}</span><u style="--w:${b[i][0]/b[i][1]*100}%"></u><em>${b[i][0]} de ${b[i][1]}</em></div>`:'').join('')}</div>`;
 const avg=a=>a.reduce((x,y)=>x+y,0)/(a.length||1);
 function finish(){
  st='res';unlock();const gap=cfg.mode=='gap',val=gap?Math.round(s.hs/s.done*100):points(),k=keyOf(),h=hist[k]||(hist[k]=[]),old=h.length?Math.max(...h):null;h.push(val);if(h.length>30)h.splice(h.indexOf(Math.min(...h)),1);save();
@@ -616,7 +621,7 @@ function finish(){
  let x='';
  if(gap&&s.tim.length){const m=avg(s.tim.map(t=>t[0])),am=Math.abs(m);
   x=`<p><b>${am<8?'Seu tempo está centrado.':`Em média você atira ${nf(am)} ms ${m>0?'cedo':'tarde'}.`}</b></p><div><div class="strip"><i></i>${s.tim.map(([t,ok],i)=>`<s class="${ok?'h':''}" style="left:${50-clamp(t,-200,200)/200*47}%;top:${18+(i*37%62)}%"></s>`).join('')}</div><div class="ends"><span>200 ms cedo</span><span>cabeça na mira</span><span>200 ms tarde</span></div></div><p class="note">Pontos cheios são headshots. ${s.waste?`Disparos sem alvo à vista: ${s.waste}.`:''}</p>
-  <div class="bars">${['Lentos','Médios','Rápidos'].map((n,i)=>s.band[i][1]?`<div><span>${n}</span><u style="--w:${s.band[i][0]/s.band[i][1]*100}%"></u><em>${s.band[i][0]} de ${s.band[i][1]}</em></div>`:'').join('')}</div>`}
+  ${bars(['Lentos','Médios','Rápidos'],s.band)}${vary()?bars(['Perto','Média','Longe'],s.dband):''}`}
  if(!gap&&s.off.length)x=`<p><b>Onde seus tiros caíram em relação ao alvo</b></p><svg viewBox="-150 -80 300 160" style="width:100%;background:var(--deep2);border-radius:8px" role="img" aria-label="Dispersão dos tiros em volta do alvo"><circle r="26" fill="${cfg.tc}"/>${s.off.map(([a,b,ok])=>`<circle cx="${clamp(a*26,-145,145)}" cy="${clamp(-b*26,-75,75)}" r="3" fill="${ok?'#fff':'none'}" stroke="${ok?'#0c3940':'#ff98a9'}" stroke-width="${ok?.8:1.6}"/>`).join('')}</svg><p class="note">Círculos vazios são erros, medidos até o alvo mais próximo.</p>`;
  $('rx').innerHTML=x;targets=[];bits=[];R=null;tNext=.5;yaw=pitch=0;show('res');
 }

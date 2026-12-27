@@ -4,7 +4,7 @@ Treinador de mira em 3D que roda direto no navegador, sem instalar nada.
 
 ## Modos
 
-- **Vão entre paredes:** um boneco cruza o vão correndo, cada vez numa velocidade. A mira fica parada e você dá um tiro só, na hora em que a cabeça chega. Cada erro mostra quantos milissegundos foi cedo ou tarde.
+- **Vão entre paredes:** um boneco cruza o vão correndo, cada vez numa velocidade. Dá para escolher a distância (perto, média, longe) ou deixar variar a cada boneco. A mira fica parada e você dá um tiro só, na hora em que a cabeça chega. Cada erro mostra quantos milissegundos foi cedo ou tarde.
 - **Alvos aleatórios:** esferas aparecem num painel (três juntas, uma por vez ou sumindo rápido).
 
 ## Armas
