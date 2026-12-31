@@ -20,7 +20,7 @@ São só visuais: não mudam a cadência nem a pontuação. Projeto pessoal de f
 
 ## Como usar
 
-Abra o `index.html` no Chrome ou no Edge, de preferência no computador e com mouse. `Esc` pausa.
+Abra o `index.html` no Chrome ou no Edge, de preferência no computador e com mouse. Botão esquerdo atira, botão direito usa a mira de ferro da arma. `Esc` pausa.
 
 Em **Ajustes** dá para copiar a sensibilidade de Valorant, CS2, Hunt: Showdown, Apex, Overwatch 2, Call of Duty ou Fortnite, além de mudar campo de visão, mira, cor do alvo e volume. O **Modo FPS** troca o cenário por um mapa limpo, de cores lisas, sem sombras nem texturas. Os recordes ficam salvos no próprio navegador.
 
